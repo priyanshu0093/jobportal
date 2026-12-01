@@ -43,6 +43,10 @@ export const applyJob = async (req, res) => {
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 };
 export const getAppliedJobs = async (req,res) => {
@@ -68,6 +72,10 @@ export const getAppliedJobs = async (req,res) => {
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }
 // admin dekhega kitna user ne apply kiya hai
@@ -89,10 +97,14 @@ export const getApplicants = async (req,res) => {
         };
         return res.status(200).json({
             job, 
-            succees:true
+            success:true
         });
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }
 export const updateStatus = async (req,res) => {
@@ -121,10 +133,61 @@ export const updateStatus = async (req,res) => {
 
         return res.status(200).json({
             message:"Status updated successfully.",
+            application,
             success:true
         });
 
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
+    }
+}
+
+export const withdrawApplication = async (req, res) => {
+    try {
+        const userId = req.id;
+        const applicationId = req.params.id;
+        const application = await Application.findById(applicationId);
+
+        if (!application) {
+            return res.status(404).json({
+                message: "Application not found.",
+                success: false
+            });
+        }
+
+        if (application.applicant.toString() !== userId) {
+            return res.status(403).json({
+                message: "Unauthorized to withdraw this application.",
+                success: false
+            });
+        }
+
+        if (application.status !== "pending") {
+            return res.status(400).json({
+                message: `Cannot withdraw an application that is already ${application.status}.`,
+                success: false
+            });
+        }
+
+        await Job.findByIdAndUpdate(application.job, {
+            $pull: { applications: application._id }
+        });
+        await Application.findByIdAndDelete(applicationId);
+
+        return res.status(200).json({
+            message: "Application withdrawn successfully.",
+            applicationId,
+            success: true
+        });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }

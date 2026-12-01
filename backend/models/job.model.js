@@ -13,12 +13,12 @@ const jobSchema = new mongoose.Schema({
         type: String
     }],
     salary: {
-        type: Number,
+        type: mongoose.Schema.Types.Mixed,
         required: true
     },
     experienceLevel:{
-        type:Number,
-        required:true,
+        type: mongoose.Schema.Types.Mixed,
+        required: true,
     },
     location: {
         type: String,
@@ -27,6 +27,15 @@ const jobSchema = new mongoose.Schema({
     jobType: {
         type: String,
         required: true
+    },
+    workMode: {
+        type: String,
+        enum: ['On-site', 'Remote', 'Hybrid'],
+        default: 'On-site'
+    },
+    category: {
+        type: String,
+        default: 'Engineering'
     },
     position: {
         type: Number,

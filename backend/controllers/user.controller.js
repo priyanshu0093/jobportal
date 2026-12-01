@@ -1,4 +1,5 @@
 import { User } from "../models/user.model.js";
+import { Job } from "../models/job.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import getDataUri from "../utils/datauri.js";
@@ -15,8 +16,13 @@ export const register = async (req, res) => {
             });
         };
         const file = req.file;
-        const fileUri = getDataUri(file);
-        const cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+        let cloudResponse;
+        if (file) {
+            const fileUri = getDataUri(file);
+            if (fileUri) {
+                cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+            }
+        }
 
         const user = await User.findOne({ email });
         if (user) {
@@ -34,7 +40,7 @@ export const register = async (req, res) => {
             password: hashedPassword,
             role,
             profile:{
-                profilePhoto:cloudResponse.secure_url,
+                profilePhoto: cloudResponse ? cloudResponse.secure_url : "",
             }
         });
 
@@ -44,6 +50,10 @@ export const register = async (req, res) => {
         });
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }
 export const login = async (req, res) => {
@@ -89,16 +99,21 @@ export const login = async (req, res) => {
             email: user.email,
             phoneNumber: user.phoneNumber,
             role: user.role,
-            profile: user.profile
+            profile: user.profile,
+            savedJobs: user.savedJobs || []
         }
 
-        return res.status(200).cookie("token", token, { maxAge: 1 * 24 * 60 * 60 * 1000, httpsOnly: true, sameSite: 'strict' }).json({
+        return res.status(200).cookie("token", token, { maxAge: 1 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'strict' }).json({
             message: `Welcome back ${user.fullname}`,
             user,
             success: true
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }
 export const logout = async (req, res) => {
@@ -109,6 +124,10 @@ export const logout = async (req, res) => {
         })
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 }
 export const updateProfile = async (req, res) => {
@@ -120,12 +139,17 @@ export const updateProfile = async (req, res) => {
 
         if (file) {
             const fileUri = getDataUri(file);
-            cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+            if (fileUri) {
+                cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+            }
         }
 
         let skillsArray;
-        if (skills) {
-            skillsArray = skills.split(",");
+        if (skills !== undefined) {
+            skillsArray = String(skills)
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean);
         }
 
         const userId = req.id;
@@ -142,12 +166,16 @@ export const updateProfile = async (req, res) => {
         if (fullname) user.fullname = fullname;
         if (email) user.email = email;
         if (phoneNumber) user.phoneNumber = phoneNumber;
-        if (bio) user.profile.bio = bio;
-        if (skills) user.profile.skills = skillsArray;
+        if (bio !== undefined) user.profile.bio = bio;
+        if (skills !== undefined) user.profile.skills = skillsArray;
 
         if (cloudResponse) {
-            user.profile.resume = cloudResponse.secure_url;
-            user.profile.resumeOriginalName = file.originalname;
+            if (file.mimetype?.startsWith("image/")) {
+                user.profile.profilePhoto = cloudResponse.secure_url;
+            } else {
+                user.profile.resume = cloudResponse.secure_url;
+                user.profile.resumeOriginalName = file.originalname;
+            }
         }
 
         await user.save();
@@ -158,7 +186,8 @@ export const updateProfile = async (req, res) => {
             email: user.email,
             phoneNumber: user.phoneNumber,
             role: user.role,
-            profile: user.profile
+            profile: user.profile,
+            savedJobs: user.savedJobs || []
         };
 
         return res.status(200).json({
@@ -169,5 +198,79 @@ export const updateProfile = async (req, res) => {
 
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
+    }
+};
+
+export const toggleSaveJob = async (req, res) => {
+    try {
+        const userId = req.id;
+        const jobId = req.params.id;
+
+        const job = await Job.findById(jobId);
+        if (!job) {
+            return res.status(404).json({
+                message: "Job not found.",
+                success: false
+            });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found.",
+                success: false
+            });
+        }
+
+        const alreadySaved = user.savedJobs?.some((id) => id.toString() === jobId);
+        if (alreadySaved) {
+            user.savedJobs = user.savedJobs.filter((id) => id.toString() !== jobId);
+        } else {
+            user.savedJobs = [...(user.savedJobs || []), jobId];
+        }
+        await user.save();
+
+        return res.status(200).json({
+            message: alreadySaved ? "Removed from saved jobs." : "Job saved for later!",
+            saved: !alreadySaved,
+            savedJobs: user.savedJobs,
+            success: true
+        });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
+    }
+};
+
+export const getSavedJobs = async (req, res) => {
+    try {
+        const userId = req.id;
+        const user = await User.findById(userId).populate({
+            path: "savedJobs",
+            populate: { path: "company" }
+        });
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found.",
+                success: false
+            });
+        }
+        return res.status(200).json({
+            savedJobs: (user.savedJobs || []).filter(Boolean),
+            success: true
+        });
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: "Internal server error",
+            success: false
+        });
     }
 };

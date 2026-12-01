@@ -13,8 +13,13 @@ const authSlice = createSlice({
         },
         setUser:(state, action) => {
             state.user = action.payload;
+        },
+        setUserSavedJobs:(state, action) => {
+            if (state.user) {
+                state.user.savedJobs = action.payload;
+            }
         }
     }
 });
-export const {setLoading, setUser} = authSlice.actions;
+export const {setLoading, setUser, setUserSavedJobs} = authSlice.actions;
 export default authSlice.reducer;

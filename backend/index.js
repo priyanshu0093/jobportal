@@ -18,8 +18,8 @@ app.use(express.urlencoded({extended:true}));
 app.use(cookieParser());
 // used to connect frontend and backend 
 const corsOptions = {
-    origin:'http://localhost:5173',
-    credentials:true
+    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    credentials: true
 }
 
 app.use(cors(corsOptions));
@@ -40,6 +40,6 @@ app.use("/api/v1/application", applicationRoute);
 
 
 app.listen(PORT,()=>{
-    connectDB();
     console.log(`Server running at port ${PORT}`);
+    connectDB();
 })
