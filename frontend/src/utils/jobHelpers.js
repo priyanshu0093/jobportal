@@ -47,49 +47,49 @@ export const parseSalaryToLpa = (salary) => {
 export const getJobTypeBadgeStyle = (jobType = "") => {
     const normalized = jobType.toLowerCase();
     if (normalized.includes("full")) {
-        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60";
+        return "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70";
     }
     if (normalized.includes("part")) {
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60";
+        return "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70";
     }
     if (normalized.includes("intern")) {
-        return "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60";
+        return "bg-sky-50 text-[#0063d2] border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70";
     }
     if (normalized.includes("contract") || normalized.includes("freelance")) {
-        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60";
+        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70";
     }
-    return "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60";
+    return "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700";
 };
 
 export const getWorkModeBadgeStyle = (workMode = "") => {
     const normalized = workMode.toLowerCase();
     if (normalized.includes("remote")) {
-        return "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/50 dark:text-cyan-300 dark:border-cyan-800/60";
+        return "bg-[#e5f3ff] text-[#0063d2] border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70";
     }
     if (normalized.includes("hybrid")) {
-        return "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/50 dark:text-fuchsia-300 dark:border-fuchsia-800/60";
+        return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70";
     }
-    return "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60";
+    return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700";
 };
 
 export const getApplicationStatusStyle = (status = "pending") => {
     const s = status.toLowerCase();
     if (s === "accepted") {
-        return "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800";
+        return "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800";
     }
     if (s === "rejected") {
-        return "bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800";
+        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800";
     }
-    return "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800";
+    return "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800";
 };
 
 const COMPANY_GRADIENTS = [
-    "from-violet-600 to-indigo-600",
-    "from-fuchsia-600 to-pink-600",
-    "from-sky-500 to-cyan-600",
-    "from-emerald-500 to-teal-600",
-    "from-orange-500 to-rose-500",
-    "from-amber-500 to-orange-600",
+    "from-[#0068dc] to-[#0077fc]",
+    "from-[#0a1220] to-[#1e3a8a]",
+    "from-[#0284c7] to-[#0d9488]",
+    "from-[#e11d48] to-[#fa4362]",
+    "from-[#1d4ed8] to-[#0284c7]",
+    "from-[#0f172a] to-[#0068dc]",
 ];
 
 export const getCompanyGradient = (name = "") => {

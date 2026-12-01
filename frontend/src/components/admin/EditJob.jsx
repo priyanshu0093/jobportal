@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '../shared/Navbar'
 import Footer from '../shared/Footer'
 import JobForm from './JobForm'
@@ -52,11 +52,11 @@ const EditJob = () => {
     };
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'>
+        <div className='min-h-screen flex flex-col bg-[#f5f6f7] dark:bg-[#080c14]'>
             <Navbar />
             <main className='flex-1 max-w-3xl w-full mx-auto px-4 py-8'>
                 {fetching ? (
-                    <div className='rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 animate-pulse h-96' />
+                    <div className='editorial-card p-8 animate-pulse h-96' />
                 ) : (
                     <JobForm mode="edit" initialData={jobData} onSubmit={handleUpdateJob} loading={saving} />
                 )}

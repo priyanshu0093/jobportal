@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
@@ -66,14 +66,14 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
         .filter(Boolean);
 
     return (
-        <form onSubmit={handleSubmit} className='rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-lg space-y-6'>
+        <form onSubmit={handleSubmit} className='editorial-card p-6 sm:p-8 space-y-6'>
             <div className='flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800'>
                 <div className='flex items-center gap-3'>
-                    <Button type="button" variant="outline" size="sm" onClick={() => navigate("/admin/jobs")} className="rounded-xl">
+                    <Button type="button" variant="outline" size="sm" onClick={() => navigate("/admin/jobs")} className="rounded-lg brand-cta-outline">
                         <ArrowLeft className='w-4 h-4 mr-1' /> Back
                     </Button>
                     <div className='flex items-center gap-2.5'>
-                        <div className='w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white flex items-center justify-center'>
+                        <div className='w-10 h-10 rounded-xl bg-[#0068dc] text-white flex items-center justify-center'>
                             <Briefcase className='w-5 h-5' />
                         </div>
                         <div>
@@ -91,7 +91,7 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                 <div>
                     <Label htmlFor="job-title">Job Title</Label>
-                    <Input id="job-title" type="text" name="title" value={input.title} onChange={changeEventHandler} placeholder="e.g. Senior React Developer" className="mt-1" required />
+                    <Input id="job-title" type="text" name="title" value={input.title} onChange={changeEventHandler} placeholder="e.g. Senior React Developer" className="mt-1 rounded-lg" required />
                 </div>
 
                 <div>
@@ -101,7 +101,7 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                             value={input.companyId}
                             onValueChange={(val) => setInput({ ...input, companyId: val })}
                         >
-                            <SelectTrigger className="mt-1 w-full">
+                            <SelectTrigger className="mt-1 w-full rounded-lg">
                                 <SelectValue placeholder="Select a Company" />
                             </SelectTrigger>
                             <SelectContent>
@@ -128,7 +128,7 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                         value={input.description}
                         onChange={changeEventHandler}
                         placeholder="Describe responsibilities, tech stack, and impact..."
-                        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0063d2]"
                         required
                     />
                 </div>
@@ -142,13 +142,13 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                         value={input.requirements}
                         onChange={changeEventHandler}
                         placeholder="React, Node.js, MongoDB, REST APIs"
-                        className="mt-1"
+                        className="mt-1 rounded-lg"
                         required
                     />
                     {requirementTags.length > 0 && (
                         <div className='flex flex-wrap gap-1.5 mt-2'>
                             {requirementTags.map((tag, i) => (
-                                <span key={i} className='px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300'>
+                                <span key={i} className='px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#e5f3ff] dark:bg-sky-950/60 text-[#0063d2] dark:text-sky-300'>
                                     {tag}
                                 </span>
                             ))}
@@ -158,18 +158,18 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
 
                 <div>
                     <Label htmlFor="job-salary">Salary (e.g. 12 or 12-18 LPA)</Label>
-                    <Input id="job-salary" type="text" name="salary" value={input.salary} onChange={changeEventHandler} placeholder="e.g. 12" className="mt-1" required />
+                    <Input id="job-salary" type="text" name="salary" value={input.salary} onChange={changeEventHandler} placeholder="e.g. 12" className="mt-1 rounded-lg" required />
                 </div>
 
                 <div>
                     <Label htmlFor="job-location">Location</Label>
-                    <Input id="job-location" type="text" name="location" value={input.location} onChange={changeEventHandler} placeholder="e.g. Mumbai / Bangalore / Remote" className="mt-1" required />
+                    <Input id="job-location" type="text" name="location" value={input.location} onChange={changeEventHandler} placeholder="e.g. Mumbai / Bangalore / Remote" className="mt-1 rounded-lg" required />
                 </div>
 
                 <div>
                     <Label>Job Type</Label>
                     <Select value={input.jobType} onValueChange={(val) => setInput({ ...input, jobType: val })}>
-                        <SelectTrigger className="mt-1 w-full">
+                        <SelectTrigger className="mt-1 w-full rounded-lg">
                             <SelectValue placeholder="Select Job Type" />
                         </SelectTrigger>
                         <SelectContent>
@@ -185,7 +185,7 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                 <div>
                     <Label>Work Mode</Label>
                     <Select value={input.workMode} onValueChange={(val) => setInput({ ...input, workMode: val })}>
-                        <SelectTrigger className="mt-1 w-full">
+                        <SelectTrigger className="mt-1 w-full rounded-lg">
                             <SelectValue placeholder="Select Work Mode" />
                         </SelectTrigger>
                         <SelectContent>
@@ -201,7 +201,7 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                 <div>
                     <Label>Category</Label>
                     <Select value={input.category} onValueChange={(val) => setInput({ ...input, category: val })}>
-                        <SelectTrigger className="mt-1 w-full">
+                        <SelectTrigger className="mt-1 w-full rounded-lg">
                             <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                         <SelectContent>
@@ -217,16 +217,16 @@ const JobForm = ({ initialData = null, onSubmit, loading = false, mode = "create
                 <div className='grid grid-cols-2 gap-3'>
                     <div>
                         <Label htmlFor="job-exp">Experience (yrs)</Label>
-                        <Input id="job-exp" type="text" name="experience" value={input.experience} onChange={changeEventHandler} placeholder="0-3" className="mt-1" required />
+                        <Input id="job-exp" type="text" name="experience" value={input.experience} onChange={changeEventHandler} placeholder="0-3" className="mt-1 rounded-lg" required />
                     </div>
                     <div>
                         <Label htmlFor="job-pos">Openings</Label>
-                        <Input id="job-pos" type="number" min="1" name="position" value={input.position} onChange={changeEventHandler} className="mt-1" required />
+                        <Input id="job-pos" type="number" min="1" name="position" value={input.position} onChange={changeEventHandler} className="mt-1 rounded-lg" required />
                     </div>
                 </div>
             </div>
 
-            <Button type="submit" disabled={loading || companies?.length === 0} className="w-full gradient-btn rounded-xl py-5 font-bold">
+            <Button type="submit" disabled={loading || companies?.length === 0} className="w-full brand-cta rounded-lg py-5 font-bold">
                 {loading ? (
                     <><Loader2 className='mr-2 h-4 w-4 animate-spin' /> {mode === "edit" ? "Updating Job..." : "Publishing Job..."}</>
                 ) : (

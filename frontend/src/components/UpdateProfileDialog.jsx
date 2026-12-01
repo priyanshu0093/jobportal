@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 import { Label } from './ui/label'
 import { Input } from './ui/input'
@@ -64,7 +64,6 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
                 withCredentials: true
             });
 
-            // If user selected both resume and photo, upload photo in a second request
             if (input.resumeFile && input.photoFile && res.data?.success) {
                 const photoForm = new FormData();
                 photoForm.append("file", input.photoFile);
@@ -93,27 +92,27 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[500px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl">
+            <DialogContent className="sm:max-w-[520px] bg-white dark:bg-[#0f1624] border-slate-200 dark:border-slate-800 rounded-2xl">
                 <DialogHeader>
                     <DialogTitle className="text-xl font-extrabold text-slate-900 dark:text-white">
-                        Update <span className="gradient-text">Candidate Profile</span>
+                        Update Candidate Profile
                     </DialogTitle>
                 </DialogHeader>
                 <form onSubmit={submitHandler} className="space-y-4 mt-2">
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                         <div>
                             <Label htmlFor="fullname">Full Name</Label>
-                            <Input id="fullname" name="fullname" type="text" value={input.fullname} onChange={changeEventHandler} className="mt-1" required />
+                            <Input id="fullname" name="fullname" type="text" value={input.fullname} onChange={changeEventHandler} className="mt-1 rounded-lg" required />
                         </div>
                         <div>
                             <Label htmlFor="phoneNumber">Phone Number</Label>
-                            <Input id="phoneNumber" name="phoneNumber" value={input.phoneNumber} onChange={changeEventHandler} className="mt-1" required />
+                            <Input id="phoneNumber" name="phoneNumber" value={input.phoneNumber} onChange={changeEventHandler} className="mt-1 rounded-lg" required />
                         </div>
                     </div>
 
                     <div>
                         <Label htmlFor="email">Email Address</Label>
-                        <Input id="email" name="email" type="email" value={input.email} onChange={changeEventHandler} className="mt-1" required />
+                        <Input id="email" name="email" type="email" value={input.email} onChange={changeEventHandler} className="mt-1 rounded-lg" required />
                     </div>
 
                     <div>
@@ -125,7 +124,7 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
                             value={input.bio}
                             onChange={changeEventHandler}
                             placeholder="Full-stack developer passionate about building scalable web apps..."
-                            className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0063d2]"
                         />
                     </div>
 
@@ -137,12 +136,12 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
                             value={input.skills}
                             onChange={changeEventHandler}
                             placeholder="React, Node.js, MongoDB, TypeScript"
-                            className="mt-1"
+                            className="mt-1 rounded-lg"
                         />
                         {skillTags.length > 0 && (
                             <div className='flex flex-wrap gap-1.5 mt-2'>
                                 {skillTags.map((tag, i) => (
-                                    <span key={i} className='px-2 py-0.5 rounded-full text-xs font-semibold bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300'>
+                                    <span key={i} className='px-2 py-0.5 rounded-md text-xs font-semibold bg-[#e5f3ff] dark:bg-sky-950/60 text-[#0063d2] dark:text-sky-300'>
                                         {tag}
                                     </span>
                                 ))}
@@ -158,7 +157,7 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
                                 type="file"
                                 accept="image/*"
                                 onChange={(e) => setInput({ ...input, photoFile: e.target.files?.[0] || null })}
-                                className="mt-1 cursor-pointer text-xs"
+                                className="mt-1 cursor-pointer text-xs rounded-lg"
                             />
                         </div>
                         <div>
@@ -168,13 +167,13 @@ const UpdateProfileDialog = ({ open, setOpen }) => {
                                 type="file"
                                 accept="application/pdf"
                                 onChange={(e) => setInput({ ...input, resumeFile: e.target.files?.[0] || null })}
-                                className="mt-1 cursor-pointer text-xs"
+                                className="mt-1 cursor-pointer text-xs rounded-lg"
                             />
                         </div>
                     </div>
 
                     <DialogFooter>
-                        <Button type="submit" disabled={loading} className="w-full gradient-btn rounded-xl font-bold py-5">
+                        <Button type="submit" disabled={loading} className="w-full brand-cta rounded-lg font-bold py-5">
                             {loading ? <><Loader2 className='mr-2 h-4 w-4 animate-spin' /> Saving Changes...</> : "Save Profile"}
                         </Button>
                     </DialogFooter>

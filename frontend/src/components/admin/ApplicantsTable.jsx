@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -57,7 +57,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
     if (filteredApplicants.length === 0) {
         return (
             <div className='text-center py-12 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl'>
-                <Users className='w-10 h-10 mx-auto text-violet-500 mb-3' />
+                <Users className='w-10 h-10 mx-auto text-[#0068dc] mb-3' />
                 <p className='font-bold text-slate-800 dark:text-slate-100'>No matching applicants</p>
                 <p className='text-sm text-slate-500 dark:text-slate-400 mt-1'>Candidates who apply will appear here with their resumes.</p>
             </div>
@@ -69,17 +69,17 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
             {/* Mobile Card View */}
             <div className='space-y-3 md:hidden'>
                 {filteredApplicants.map((item) => (
-                    <div key={item._id} className='p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-3'>
+                    <div key={item._id} className='p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-3'>
                         <div className='flex items-start justify-between gap-2'>
                             <div className='flex items-center gap-3 min-w-0'>
                                 <Avatar className="w-10 h-10">
                                     <AvatarImage src={item?.applicant?.profile?.profilePhoto} />
-                                    <AvatarFallback className="bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white font-bold">
+                                    <AvatarFallback className="bg-[#0068dc] text-white font-bold">
                                         {(item?.applicant?.fullname || "U").charAt(0).toUpperCase()}
                                     </AvatarFallback>
                                 </Avatar>
                                 <div className='min-w-0'>
-                                    <h3 className='font-bold text-slate-900 dark:text-white truncate'>{item?.applicant?.fullname}</h3>
+                                    <h2 className='font-bold text-slate-900 dark:text-white truncate'>{item?.applicant?.fullname}</h2>
                                     <p className='text-xs text-slate-500 dark:text-slate-400 truncate'>{item?.applicant?.email}</p>
                                 </div>
                             </div>
@@ -95,7 +95,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
                                     href={item.applicant.profile.resume}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-sky-600 dark:text-sky-400 font-semibold hover:underline inline-flex items-center gap-1"
+                                    className="text-[#0068dc] dark:text-sky-400 font-semibold hover:underline inline-flex items-center gap-1"
                                 >
                                     <FileText className='w-3.5 h-3.5' /> Resume
                                 </a>
@@ -109,7 +109,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
                                 size="sm"
                                 disabled={updatingId === item._id}
                                 onClick={() => statusHandler("Accepted", item._id)}
-                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs h-8"
+                                className="flex-1 bg-[#11b76b] hover:bg-emerald-700 text-white rounded-lg text-xs h-8"
                             >
                                 <Check className='w-3.5 h-3.5 mr-1' /> Accept
                             </Button>
@@ -148,7 +148,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
                                     <div className='flex items-center gap-3'>
                                         <Avatar className="w-9 h-9">
                                             <AvatarImage src={item?.applicant?.profile?.profilePhoto} />
-                                            <AvatarFallback className="bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white font-bold text-xs">
+                                            <AvatarFallback className="bg-[#0068dc] text-white font-bold text-xs">
                                                 {(item?.applicant?.fullname || "U").charAt(0).toUpperCase()}
                                             </AvatarFallback>
                                         </Avatar>
@@ -166,7 +166,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
                                 <TableCell>
                                     {item?.applicant?.profile?.resume ? (
                                         <a
-                                            className="inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-400 font-semibold text-xs hover:underline"
+                                            className="inline-flex items-center gap-1.5 text-[#0068dc] dark:text-sky-400 font-semibold text-xs hover:underline"
                                             href={item.applicant.profile.resume}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -192,7 +192,7 @@ const ApplicantsTable = ({ statusFilter = "all", searchText = "" }) => {
                                             size="sm"
                                             disabled={updatingId === item._id || item?.status === "accepted"}
                                             onClick={() => statusHandler("Accepted", item._id)}
-                                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs h-8 px-3"
+                                            className="bg-[#11b76b] hover:bg-emerald-700 text-white rounded-lg text-xs h-8 px-3"
                                         >
                                             <Check className='w-3.5 h-3.5 mr-1' /> Accept
                                         </Button>

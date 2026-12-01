@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Navbar from '../shared/Navbar'
 import Footer from '../shared/Footer'
 import JobForm from './JobForm'
@@ -36,7 +36,7 @@ const PostJob = () => {
     };
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'>
+        <div className='min-h-screen flex flex-col bg-[#f5f6f7] dark:bg-[#080c14]'>
             <Navbar />
             <main className='flex-1 max-w-3xl w-full mx-auto px-4 py-8'>
                 <JobForm mode="create" onSubmit={handleCreateJob} loading={loading} />

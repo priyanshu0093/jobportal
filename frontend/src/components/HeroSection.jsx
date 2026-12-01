@@ -1,17 +1,22 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Button } from './ui/button'
-import { Search, MapPin, Sparkles, Briefcase, Building2, Zap, CheckCircle2 } from 'lucide-react'
-import { useDispatch, useSelector } from 'react-redux';
-import { setSearchedQuery } from '@/redux/jobSlice';
-import { useNavigate } from 'react-router-dom';
+import { Search, MapPin, ArrowRight, Briefcase, Building2, Users, Sparkles } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
+import { setSearchedQuery } from '@/redux/jobSlice'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { EASE_PREMIUM } from '@/utils/motion'
+import heroShowcaseImg from '@/assets/hero-career-showcase.jpg'
+import CompanyAvatar from './shared/CompanyAvatar'
+import { formatSalary } from '@/utils/jobHelpers'
 
 const TRENDING_SEARCHES = [
-    "Software Developer",
-    "Frontend",
-    "Backend",
-    "Mumbai",
+    "Frontend Developer",
+    "Backend Developer",
     "Remote",
-    "FullStack"
+    "FullStack",
+    "Data Science",
+    "Mumbai"
 ];
 
 const HeroSection = () => {
@@ -24,6 +29,13 @@ const HeroSection = () => {
     const uniqueCompaniesCount = new Set(
         (allJobs || []).map((j) => j?.company?._id || j?.company?.name).filter(Boolean)
     ).size;
+
+    const totalOpenPositions = (allJobs || []).reduce(
+        (sum, job) => sum + (Number(job?.position) || 1),
+        0
+    );
+
+    const spotlightJob = allJobs?.[0] || null;
 
     const searchJobHandler = (customQuery) => {
         const finalQuery = typeof customQuery === 'string'
@@ -39,113 +51,185 @@ const HeroSection = () => {
     };
 
     return (
-        <section className='relative overflow-hidden bg-gradient-to-b from-violet-50/90 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 pt-12 pb-16 px-4 sm:px-6 lg:px-8'>
-            {/* Decorative colorful glow blobs */}
-            <div className='pointer-events-none absolute -top-24 left-1/4 w-80 h-80 rounded-full bg-violet-400/20 dark:bg-violet-600/20 blur-3xl' />
-            <div className='pointer-events-none absolute top-16 right-1/5 w-72 h-72 rounded-full bg-fuchsia-400/20 dark:bg-fuchsia-600/15 blur-3xl' />
-            <div className='pointer-events-none absolute -bottom-20 left-1/2 w-80 h-80 rounded-full bg-orange-300/20 dark:bg-orange-500/10 blur-3xl' />
+        <section className='relative overflow-hidden obsidian-grid-bg text-white pt-12 pb-16 sm:pt-16 sm:pb-24'>
+            <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+                <div className='grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center'>
 
-            <div className='relative max-w-5xl mx-auto text-center'>
-                <div className='inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-violet-200 dark:border-violet-800/70 shadow-sm mb-6'>
-                    <span className='w-2 h-2 rounded-full bg-emerald-500 animate-pulse' />
-                    <Sparkles className='w-4 h-4 text-orange-500' />
-                    <span className='text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-orange-500 bg-clip-text text-transparent'>
-                        No. 1 Career & Hiring Platform
-                    </span>
-                </div>
-
-                <h1 className='text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]'>
-                    Search, Apply &amp; <br className='hidden sm:block' />
-                    Land Your <span className='gradient-text'>Dream Career</span>
-                </h1>
-
-                <p className='mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed'>
-                    Explore verified job openings from fast-growing startups and global tech leaders. Save roles, upload your resume, and track every application in real time.
-                </p>
-
-                {/* Unified Search Bar */}
-                <form
-                    onSubmit={handleSubmit}
-                    className='mt-8 max-w-3xl mx-auto p-2 rounded-2xl sm:rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-xl shadow-violet-500/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2'
-                >
-                    <div className='flex items-center gap-2.5 flex-1 px-3 py-1.5'>
-                        <Search className='w-5 h-5 text-violet-500 shrink-0' />
-                        <input
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder='Job title, skill, or company...'
-                            className='w-full bg-transparent outline-none text-sm sm:text-base text-slate-800 dark:text-slate-100 placeholder:text-slate-400'
-                        />
-                    </div>
-
-                    <div className='hidden sm:block h-7 w-px bg-slate-200 dark:bg-slate-700' />
-
-                    <div className='flex items-center gap-2 sm:w-48 px-3 py-1.5 border-t sm:border-t-0 border-slate-100 dark:border-slate-800'>
-                        <MapPin className='w-4 h-4 text-orange-500 shrink-0' />
-                        <input
-                            type="text"
-                            value={locationQuery}
-                            onChange={(e) => setLocationQuery(e.target.value)}
-                            placeholder='Location...'
-                            className='w-full bg-transparent outline-none text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400'
-                        />
-                    </div>
-
-                    <Button type="submit" className='rounded-xl sm:rounded-full gradient-btn px-6 py-5 text-sm font-bold shrink-0'>
-                        <Search className='w-4 h-4 mr-2' />
-                        Find Jobs
-                    </Button>
-                </form>
-
-                {/* Trending Keywords */}
-                <div className='mt-5 flex flex-wrap items-center justify-center gap-2'>
-                    <span className='text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1'>Trending:</span>
-                    {TRENDING_SEARCHES.map((tag) => (
-                        <button
-                            key={tag}
-                            type="button"
-                            onClick={() => searchJobHandler(tag)}
-                            className='px-3 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-violet-400 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition cursor-pointer'
+                    {/* Left Editorial Column */}
+                    <div className='lg:col-span-7 space-y-6'>
+                        <motion.div
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+                            className='inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 backdrop-blur-sm'
                         >
-                            {tag}
-                        </button>
-                    ))}
-                </div>
+                            <span className='w-2 h-2 rounded-full bg-[#11b76b] animate-pulse' />
+                            <span className='text-xs font-bold tracking-[0.12em] uppercase text-sky-300'>
+                                Modern Career &amp; Hiring Platform
+                            </span>
+                        </motion.div>
 
-                {/* Quick Highlight Stats */}
-                <div className='mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto'>
-                    <div className='p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-violet-100 dark:border-slate-800 shadow-sm text-left'>
-                        <div className='w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-2'>
-                            <Briefcase className='w-4 h-4' />
-                        </div>
-                        <p className='text-xl font-extrabold text-slate-900 dark:text-white'>{allJobs?.length || 0}+</p>
-                        <p className='text-xs text-slate-500 dark:text-slate-400 font-medium'>Live Job Openings</p>
+                        <motion.h1
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.55, delay: 0.08, ease: EASE_PREMIUM }}
+                            className='text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight leading-[1.06] text-white'
+                        >
+                            Where Ambitious Talent Meets{" "}
+                            <span className='brand-gradient-text'>High-Growth Teams</span>
+                        </motion.h1>
+
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.55, delay: 0.16, ease: EASE_PREMIUM }}
+                            className='text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed'
+                        >
+                            Search curated roles across engineering, design, and data. Apply with your resume in one click and track every hiring stage in real time.
+                        </motion.p>
+
+                        {/* Search Interface */}
+                        <motion.form
+                            onSubmit={handleSubmit}
+                            initial={{ opacity: 0, y: 22 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.55, delay: 0.24, ease: EASE_PREMIUM }}
+                            className='p-2 rounded-2xl bg-white text-slate-900 shadow-2xl shadow-black/40 border border-white/20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2'
+                        >
+                            <div className='flex items-center gap-2.5 flex-1 px-3 py-2'>
+                                <Search className='w-5 h-5 text-[#0068dc] shrink-0' />
+                                <input
+                                    type="text"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder='Role, skill, or company...'
+                                    aria-label="Search jobs by role, skill, or company"
+                                    className='w-full bg-transparent outline-none text-sm sm:text-base text-slate-900 placeholder:text-slate-400'
+                                />
+                            </div>
+
+                            <div className='hidden sm:block h-7 w-px bg-slate-200' />
+
+                            <div className='flex items-center gap-2 sm:w-44 px-3 py-2 border-t sm:border-t-0 border-slate-100'>
+                                <MapPin className='w-4 h-4 text-[#fa4362] shrink-0' />
+                                <input
+                                    type="text"
+                                    value={locationQuery}
+                                    onChange={(e) => setLocationQuery(e.target.value)}
+                                    placeholder='City or Remote'
+                                    aria-label="Filter by city or remote"
+                                    className='w-full bg-transparent outline-none text-sm text-slate-900 placeholder:text-slate-400'
+                                />
+                            </div>
+
+                            <Button type="submit" className='rounded-xl brand-cta px-6 py-6 text-sm font-bold shrink-0'>
+                                Search Jobs
+                                <ArrowRight className='w-4 h-4 ml-1.5' />
+                            </Button>
+                        </motion.form>
+
+                        {/* Trending Keywords */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.5, delay: 0.32 }}
+                            className='flex flex-wrap items-center gap-2 pt-1'
+                        >
+                            <span className='text-xs font-semibold text-slate-400 mr-1'>Popular:</span>
+                            {TRENDING_SEARCHES.map((tag) => (
+                                <button
+                                    key={tag}
+                                    type="button"
+                                    onClick={() => searchJobHandler(tag)}
+                                    className='px-3 py-1 rounded-full text-xs font-semibold bg-white/5 text-slate-200 border border-white/15 hover:border-[#0077fc] hover:bg-[#0068dc]/20 hover:text-white transition cursor-pointer'
+                                >
+                                    {tag}
+                                </button>
+                            ))}
+                        </motion.div>
+
+                        {/* Real Live Metrics Bar */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.55, delay: 0.38, ease: EASE_PREMIUM }}
+                            className='grid grid-cols-3 gap-3 sm:gap-6 pt-4 border-t border-white/10 max-w-lg'
+                        >
+                            <div>
+                                <div className='flex items-center gap-1.5 text-sky-400 text-xs font-semibold'>
+                                    <Briefcase className='w-3.5 h-3.5' /> Active Jobs
+                                </div>
+                                <p className='text-2xl sm:text-3xl font-extrabold text-white mt-1 font-display'>
+                                    {allJobs?.length || 0}
+                                </p>
+                            </div>
+                            <div>
+                                <div className='flex items-center gap-1.5 text-emerald-400 text-xs font-semibold'>
+                                    <Building2 className='w-3.5 h-3.5' /> Companies
+                                </div>
+                                <p className='text-2xl sm:text-3xl font-extrabold text-white mt-1 font-display'>
+                                    {uniqueCompaniesCount}
+                                </p>
+                            </div>
+                            <div>
+                                <div className='flex items-center gap-1.5 text-amber-400 text-xs font-semibold'>
+                                    <Users className='w-3.5 h-3.5' /> Openings
+                                </div>
+                                <p className='text-2xl sm:text-3xl font-extrabold text-white mt-1 font-display'>
+                                    {totalOpenPositions}
+                                </p>
+                            </div>
+                        </motion.div>
                     </div>
 
-                    <div className='p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-fuchsia-100 dark:border-slate-800 shadow-sm text-left'>
-                        <div className='w-8 h-8 rounded-lg bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center mb-2'>
-                            <Building2 className='w-4 h-4' />
-                        </div>
-                        <p className='text-xl font-extrabold text-slate-900 dark:text-white'>{uniqueCompaniesCount || 1}+</p>
-                        <p className='text-xs text-slate-500 dark:text-slate-400 font-medium'>Hiring Companies</p>
-                    </div>
+                    {/* Right Visual Showcase Column */}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.65, delay: 0.18, ease: EASE_PREMIUM }}
+                        className='lg:col-span-5 relative'
+                    >
+                        <div className='relative rounded-3xl overflow-hidden border border-white/15 bg-[#0a1220] shadow-2xl shadow-[#0068dc]/20'>
+                            <img
+                                src={heroShowcaseImg}
+                                alt="Candidate skills and verified hiring cards visualization"
+                                className='w-full h-auto object-cover aspect-[16/10] sm:aspect-[4/3] lg:aspect-[16/11]'
+                            />
+                            <div className='absolute inset-0 bg-gradient-to-t from-[#080c14] via-transparent to-transparent opacity-80' />
 
-                    <div className='p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-emerald-100 dark:border-slate-800 shadow-sm text-left'>
-                        <div className='w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2'>
-                            <Zap className='w-4 h-4' />
+                            {/* Live Spotlight Job Card overlay */}
+                            {spotlightJob && (
+                                <button
+                                    type="button"
+                                    onClick={() => navigate(`/description/${spotlightJob._id}`)}
+                                    className='w-[calc(100%-2rem)] mx-4 mb-4 p-4 rounded-2xl bg-[#0a1220]/90 backdrop-blur-md border border-white/15 hover:border-[#0077fc] transition text-left flex items-center justify-between gap-3 group cursor-pointer relative'
+                                >
+                                    <div className='flex items-center gap-3 min-w-0'>
+                                        <CompanyAvatar
+                                            logo={spotlightJob.company?.logo}
+                                            name={spotlightJob.company?.name}
+                                            className='w-11 h-11 rounded-xl'
+                                        />
+                                        <div className='min-w-0'>
+                                            <span className='inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sky-400'>
+                                                <Sparkles className='w-3 h-3' /> Featured Role
+                                            </span>
+                                            <p className='font-bold text-sm text-white capitalize truncate'>
+                                                {spotlightJob.title}
+                                            </p>
+                                            <p className='text-xs text-slate-400 truncate capitalize'>
+                                                {spotlightJob.company?.name} • {spotlightJob.location} • {formatSalary(spotlightJob.salary)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className='w-9 h-9 rounded-xl bg-[#0068dc] text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform'>
+                                        <ArrowRight className='w-4 h-4' />
+                                    </span>
+                                </button>
+                            )}
                         </div>
-                        <p className='text-xl font-extrabold text-slate-900 dark:text-white'>1-Click</p>
-                        <p className='text-xs text-slate-500 dark:text-slate-400 font-medium'>Resume Apply</p>
-                    </div>
+                    </motion.div>
 
-                    <div className='p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-orange-100 dark:border-slate-800 shadow-sm text-left'>
-                        <div className='w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-2'>
-                            <CheckCircle2 className='w-4 h-4' />
-                        </div>
-                        <p className='text-xl font-extrabold text-slate-900 dark:text-white'>Real-Time</p>
-                        <p className='text-xs text-slate-500 dark:text-slate-400 font-medium'>Status Tracking</p>
-                    </div>
                 </div>
             </div>
         </section>

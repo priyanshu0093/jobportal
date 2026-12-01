@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '../shared/Navbar'
 import Footer from '../shared/Footer'
 import ApplicantsTable from './ApplicantsTable'
@@ -36,17 +36,17 @@ const Applicants = () => {
     const totalCount = applicants?.applications?.length || 0;
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'>
+        <div className='min-h-screen flex flex-col bg-[#f5f6f7] dark:bg-[#080c14]'>
             <Navbar />
             <main className='flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6'>
-                <Button type="button" variant="outline" size="sm" onClick={() => navigate("/admin/jobs")} className="rounded-xl">
+                <Button type="button" variant="outline" size="sm" onClick={() => navigate("/admin/jobs")} className="rounded-lg brand-cta-outline">
                     <ArrowLeft className='w-4 h-4 mr-1.5' /> Back to Jobs
                 </Button>
 
-                <div className='rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5'>
+                <div className='editorial-card p-5 sm:p-6 space-y-5'>
                     <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800'>
                         <div className='flex items-center gap-3'>
-                            <div className='w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white flex items-center justify-center'>
+                            <div className='w-11 h-11 rounded-xl bg-[#0068dc] text-white flex items-center justify-center'>
                                 <Users className='w-5 h-5' />
                             </div>
                             <div>
@@ -65,7 +65,8 @@ const Applicants = () => {
                                 value={searchText}
                                 onChange={(e) => setSearchText(e.target.value)}
                                 placeholder="Search candidate name or email..."
-                                className="pl-9 rounded-xl"
+                                aria-label="Search candidates"
+                                className="pl-9 rounded-lg"
                             />
                         </div>
                     </div>
@@ -76,10 +77,10 @@ const Applicants = () => {
                                 key={status}
                                 type="button"
                                 onClick={() => setStatusFilter(status)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold capitalize border transition cursor-pointer ${
+                                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold capitalize border transition cursor-pointer ${
                                     statusFilter === status
-                                        ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent'
-                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                        ? 'bg-[#0068dc] text-white border-[#0068dc]'
+                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#0068dc]'
                                 }`}
                             >
                                 {status}

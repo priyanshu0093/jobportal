@@ -1,24 +1,30 @@
-import React from 'react';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from './ui/carousel';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setSearchedQuery } from '@/redux/jobSlice';
-import { Code2, Server, Database, Palette, Layers, Cloud, Smartphone, LineChart } from 'lucide-react';
+import { Code2, Server, Database, Palette, Layers, Cloud, Smartphone, LineChart, ArrowUpRight } from 'lucide-react';
+import { RevealSection, StaggerGrid, StaggerItem } from './shared/MotionPrimitives';
 
-const categories = [
-    { name: "Frontend Developer", icon: Code2, gradient: "from-violet-500 to-indigo-500", bg: "bg-violet-50 dark:bg-violet-950/40 border-violet-200/70 dark:border-violet-800/60" },
-    { name: "Backend Developer", icon: Server, gradient: "from-emerald-500 to-teal-500", bg: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200/70 dark:border-emerald-800/60" },
-    { name: "FullStack Developer", icon: Layers, gradient: "from-fuchsia-500 to-pink-500", bg: "bg-fuchsia-50 dark:bg-fuchsia-950/40 border-fuchsia-200/70 dark:border-fuchsia-800/60" },
-    { name: "Software Developer", icon: Smartphone, gradient: "from-sky-500 to-blue-500", bg: "bg-sky-50 dark:bg-sky-950/40 border-sky-200/70 dark:border-sky-800/60" },
-    { name: "Data Science", icon: Database, gradient: "from-amber-500 to-orange-500", bg: "bg-amber-50 dark:bg-amber-950/40 border-amber-200/70 dark:border-amber-800/60" },
-    { name: "Graphic Designer", icon: Palette, gradient: "from-rose-500 to-pink-500", bg: "bg-rose-50 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/60" },
-    { name: "DevOps & Cloud", icon: Cloud, gradient: "from-cyan-500 to-sky-600", bg: "bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200/70 dark:border-cyan-800/60" },
-    { name: "Product Analyst", icon: LineChart, gradient: "from-indigo-500 to-purple-600", bg: "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200/70 dark:border-indigo-800/60" },
+const CATEGORIES = [
+    { name: "Frontend Developer", keyword: "frontend", icon: Code2, tint: "bg-sky-50 text-[#0068dc] dark:bg-sky-950/60 dark:text-sky-400" },
+    { name: "Backend Developer", keyword: "backend", icon: Server, tint: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400" },
+    { name: "FullStack Developer", keyword: "fullstack", icon: Layers, tint: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400" },
+    { name: "Software Developer", keyword: "software", icon: Smartphone, tint: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400" },
+    { name: "Data Science", keyword: "data", icon: Database, tint: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400" },
+    { name: "Graphic Designer", keyword: "design", icon: Palette, tint: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400" },
+    { name: "DevOps & Cloud", keyword: "devops", icon: Cloud, tint: "bg-cyan-50 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-400" },
+    { name: "Product Analyst", keyword: "analyst", icon: LineChart, tint: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
 ];
 
 const CategoryCarousel = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { allJobs } = useSelector((store) => store.job);
+
+    const countMatchingJobs = (keyword) =>
+        (allJobs || []).filter((job) => {
+            const hay = `${job?.title || ""} ${job?.category || ""} ${job?.description || ""}`.toLowerCase();
+            return hay.includes(keyword);
+        }).length;
 
     const searchJobHandler = (query) => {
         dispatch(setSearchedQuery(query));
@@ -26,42 +32,53 @@ const CategoryCarousel = () => {
     };
 
     return (
-        <section className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10'>
-            <div className='text-center mb-6'>
-                <span className='text-xs font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400'>
-                    Browse By Specialty
-                </span>
-                <h2 className='text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1'>
-                    Popular Career <span className='gradient-text'>Categories</span>
-                </h2>
-            </div>
+        <section className='py-16 sm:py-20 bg-white dark:bg-[#080c14] border-y border-slate-200/80 dark:border-slate-800/80'>
+            <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+                <RevealSection className='flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10'>
+                    <div>
+                        <span className='text-xs font-bold uppercase tracking-[0.16em] text-[#0068dc] dark:text-sky-400'>
+                            Explore By Specialty
+                        </span>
+                        <h2 className='text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2'>
+                            Browse Jobs by Category
+                        </h2>
+                    </div>
+                    <p className='text-sm text-slate-600 dark:text-slate-400 max-w-md'>
+                        Select a discipline to jump straight into matching roles across our open directory.
+                    </p>
+                </RevealSection>
 
-            <div className='px-12 sm:px-14'>
-                <Carousel className="w-full max-w-5xl mx-auto">
-                    <CarouselContent className="-ml-3">
-                        {categories.map((cat) => {
-                            const Icon = cat.icon;
-                            return (
-                                <CarouselItem key={cat.name} className="pl-3 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                                    <button
-                                        type="button"
-                                        onClick={() => searchJobHandler(cat.name)}
-                                        className={`w-full group flex items-center gap-3 p-3.5 rounded-2xl border ${cat.bg} hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-left cursor-pointer`}
-                                    >
-                                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cat.gradient} text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform`}>
+                <StaggerGrid className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+                    {CATEGORIES.map((cat) => {
+                        const Icon = cat.icon;
+                        const count = countMatchingJobs(cat.keyword);
+                        return (
+                            <StaggerItem key={cat.name}>
+                                <button
+                                    type="button"
+                                    onClick={() => searchJobHandler(cat.keyword)}
+                                    className='w-full group p-5 rounded-2xl bg-slate-50/70 dark:bg-[#0f1624] border border-slate-200/90 dark:border-slate-800 hover:border-[#0068dc] dark:hover:border-[#0077fc] hover:bg-white dark:hover:bg-[#131d30] hover:shadow-lg hover:shadow-[#0068dc]/5 transition-all duration-200 text-left cursor-pointer flex flex-col justify-between gap-5'
+                                >
+                                    <div className='flex items-start justify-between'>
+                                        <div className={`w-11 h-11 rounded-xl ${cat.tint} flex items-center justify-center group-hover:scale-105 transition-transform`}>
                                             <Icon className='w-5 h-5' />
                                         </div>
-                                        <span className='font-bold text-sm text-slate-800 dark:text-slate-100 truncate'>
+                                        <ArrowUpRight className='w-4 h-4 text-slate-400 group-hover:text-[#0068dc] dark:group-hover:text-sky-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all' />
+                                    </div>
+
+                                    <div>
+                                        <h3 className='font-bold text-base text-slate-900 dark:text-white group-hover:text-[#0068dc] dark:group-hover:text-sky-400 transition-colors'>
                                             {cat.name}
-                                        </span>
-                                    </button>
-                                </CarouselItem>
-                            );
-                        })}
-                    </CarouselContent>
-                    <CarouselPrevious className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:bg-violet-50" />
-                    <CarouselNext className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:bg-violet-50" />
-                </Carousel>
+                                        </h3>
+                                        <p className='text-xs font-medium text-slate-500 dark:text-slate-400 mt-1'>
+                                            {count} {count === 1 ? 'open role' : 'open roles'}
+                                        </p>
+                                    </div>
+                                </button>
+                            </StaggerItem>
+                        );
+                    })}
+                </StaggerGrid>
             </div>
         </section>
     )

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Navbar from '../shared/Navbar'
 import Footer from '../shared/Footer'
 import { Label } from '../ui/label'
@@ -43,20 +43,20 @@ const CompanyCreate = () => {
     };
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'>
+        <div className='min-h-screen flex flex-col bg-[#f5f6f7] dark:bg-[#080c14]'>
             <Navbar />
             <main className='flex-1 max-w-2xl w-full mx-auto px-4 py-10'>
                 <button
                     type="button"
                     onClick={() => navigate("/admin/companies")}
-                    className='inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-violet-600 mb-6 cursor-pointer'
+                    className='inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0068dc] mb-6 cursor-pointer'
                 >
                     <ArrowLeft className='w-4 h-4' /> Back to companies
                 </button>
 
-                <form onSubmit={registerNewCompany} className='rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-lg shadow-violet-500/5 space-y-6'>
+                <form onSubmit={registerNewCompany} className='editorial-card p-6 sm:p-8 space-y-6'>
                     <div className='flex items-center gap-3'>
-                        <div className='w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-md'>
+                        <div className='w-12 h-12 rounded-xl bg-[#0068dc] text-white flex items-center justify-center shadow-md'>
                             <Building2 className='w-6 h-6' />
                         </div>
                         <div>
@@ -70,7 +70,7 @@ const CompanyCreate = () => {
                         <Input
                             id="companyName"
                             type="text"
-                            className="mt-1.5"
+                            className="mt-1.5 rounded-lg"
                             placeholder="e.g. Acme Tech, Microsoft, Razorpay"
                             value={companyName}
                             onChange={(e) => setCompanyName(e.target.value)}
@@ -79,10 +79,10 @@ const CompanyCreate = () => {
                     </div>
 
                     <div className='flex flex-col-reverse sm:flex-row items-center gap-3 pt-2'>
-                        <Button type="button" variant="outline" onClick={() => navigate("/admin/companies")} className="w-full sm:w-auto rounded-xl">
+                        <Button type="button" variant="outline" onClick={() => navigate("/admin/companies")} className="w-full sm:w-auto rounded-lg brand-cta-outline">
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={loading} className="w-full sm:w-auto gradient-btn rounded-xl px-6 font-bold">
+                        <Button type="submit" disabled={loading} className="w-full sm:w-auto brand-cta rounded-lg px-6 font-bold">
                             {loading ? <><Loader2 className='w-4 h-4 mr-2 animate-spin' /> Creating...</> : "Continue to Setup"}
                         </Button>
                     </div>

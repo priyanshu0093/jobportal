@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '../shared/Navbar'
 import Footer from '../shared/Footer'
 import { Label } from '../ui/label'
@@ -10,7 +10,9 @@ import { USER_API_END_POINT } from '@/utils/constant'
 import { toast } from 'sonner'
 import { useDispatch, useSelector } from 'react-redux'
 import { setLoading, setUser } from '@/redux/authSlice'
-import { ArrowRight, Building2, Eye, EyeOff, GraduationCap, Loader2, Sparkles, Zap } from 'lucide-react'
+import { ArrowRight, Building2, Eye, EyeOff, GraduationCap, Loader2, ShieldCheck, Zap } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { EASE_PREMIUM } from '@/utils/motion'
 
 const DEMO_ACCOUNTS = [
     {
@@ -19,9 +21,9 @@ const DEMO_ACCOUNTS = [
         password: "Password@123",
         role: "student",
         icon: GraduationCap,
-        accent: "from-violet-600 to-indigo-600",
-        cardStyle: "border-violet-200/80 dark:border-violet-800/70 bg-violet-50/50 dark:bg-violet-950/30 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/50",
-        badgeStyle: "text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900 border-violet-200 dark:border-violet-800",
+        iconBg: "bg-[#0068dc]",
+        cardStyle: "border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0068dc] hover:bg-[#e5f3ff]/40 dark:hover:bg-sky-950/30",
+        badgeStyle: "text-[#0068dc] dark:text-sky-400 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700",
     },
     {
         label: "Demo Recruiter",
@@ -29,9 +31,9 @@ const DEMO_ACCOUNTS = [
         password: "Password@123",
         role: "recruiter",
         icon: Building2,
-        accent: "from-fuchsia-600 to-orange-500",
-        cardStyle: "border-fuchsia-200/80 dark:border-fuchsia-800/70 bg-fuchsia-50/50 dark:bg-fuchsia-950/30 hover:border-fuchsia-400 hover:bg-fuchsia-50 dark:hover:bg-fuchsia-950/50",
-        badgeStyle: "text-fuchsia-700 dark:text-fuchsia-300 bg-white dark:bg-slate-900 border-fuchsia-200 dark:border-fuchsia-800",
+        iconBg: "bg-[#0a1220] dark:bg-sky-700",
+        cardStyle: "border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 hover:border-[#0068dc] hover:bg-[#e5f3ff]/40 dark:hover:bg-sky-950/30",
+        badgeStyle: "text-[#0068dc] dark:text-sky-400 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700",
     },
 ];
 
@@ -91,29 +93,34 @@ const Login = () => {
     }, [user, navigate]);
 
     return (
-        <div className='min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950'>
+        <div className='min-h-screen flex flex-col bg-[#f5f6f7] dark:bg-[#080c14]'>
             <Navbar />
-            <main className='flex-1 flex items-center justify-center px-4 py-10'>
-                <div className='w-full max-w-4xl grid grid-cols-1 md:grid-cols-5 overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-violet-500/10'>
-                    {/* Left Colorful Showcase */}
-                    <div className='md:col-span-2 bg-gradient-to-br from-violet-600 via-purple-600 to-orange-500 p-6 sm:p-8 text-white flex flex-col justify-between'>
+            <main className='flex-1 flex items-center justify-center px-4 py-10 sm:py-14'>
+                <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+                    className='w-full max-w-4xl grid grid-cols-1 md:grid-cols-5 overflow-hidden rounded-3xl bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-900/10'
+                >
+                    {/* Left Obsidian Showcase */}
+                    <div className='md:col-span-2 obsidian-grid-bg p-7 sm:p-8 text-white flex flex-col justify-between'>
                         <div>
-                            <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold'>
-                                <Sparkles className='w-3.5 h-3.5' /> Welcome Back
+                            <span className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-sky-300'>
+                                <ShieldCheck className='w-3.5 h-3.5' /> Secure Access
                             </span>
-                            <h2 className='text-2xl sm:text-3xl font-extrabold mt-4 leading-tight'>
-                                Step back into your career journey
-                            </h2>
-                            <p className='text-white/85 text-sm mt-3 leading-relaxed'>
-                                Track your applications, discover saved openings, or manage your company&apos;s hiring pipeline.
+                            <h1 className='text-2xl sm:text-3xl font-extrabold mt-5 leading-tight'>
+                                Welcome back to <span className='brand-gradient-text'>JobPortal</span>
+                            </h1>
+                            <p className='text-slate-300 text-sm mt-3 leading-relaxed'>
+                                Track your applications, manage saved roles, or review incoming candidates in your workspace.
                             </p>
                         </div>
 
-                        <div className='mt-6 p-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 space-y-2 text-xs text-white/95'>
-                            <p className='font-bold uppercase tracking-wider text-white/80 flex items-center gap-1.5'>
-                                <Zap className='w-3.5 h-3.5 text-amber-300' /> Pre-loaded Demo Data
+                        <div className='mt-8 p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-xs text-slate-300'>
+                            <p className='font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5'>
+                                <Zap className='w-3.5 h-3.5 text-amber-400' /> Instant Demo Access
                             </p>
-                            <p>Use either demo account on the right to explore real companies, job listings, applications, and saved jobs right away.</p>
+                            <p>Try either pre-seeded Candidate or Recruiter account in one click to inspect live data.</p>
                         </div>
                     </div>
 
@@ -121,12 +128,12 @@ const Login = () => {
                     <div className='md:col-span-3 p-6 sm:p-8 space-y-5'>
                         <form onSubmit={submitHandler} className='space-y-4'>
                             <div>
-                                <h1 className='font-extrabold text-2xl text-slate-900 dark:text-white'>Sign In</h1>
-                                <p className='text-sm text-slate-500 dark:text-slate-400 mt-1'>Enter your credentials or pick a demo account below</p>
+                                <h2 className='font-extrabold text-2xl text-slate-900 dark:text-white'>Sign In</h2>
+                                <p className='text-sm text-slate-500 dark:text-slate-400 mt-1'>Enter your credentials or select a demo account</p>
                             </div>
 
                             <div>
-                                <Label htmlFor="login-email">Email</Label>
+                                <Label htmlFor="login-email">Email Address</Label>
                                 <Input
                                     id="login-email"
                                     type="email"
@@ -134,7 +141,7 @@ const Login = () => {
                                     name="email"
                                     onChange={changeEventHandler}
                                     placeholder="you@example.com"
-                                    className="mt-1.5"
+                                    className="mt-1.5 rounded-lg"
                                     required
                                 />
                             </div>
@@ -149,13 +156,13 @@ const Login = () => {
                                         name="password"
                                         onChange={changeEventHandler}
                                         placeholder="Enter your password"
-                                        className="pr-10"
+                                        className="pr-10 rounded-lg"
                                         required
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className='absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600'
+                                        className='absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                                         aria-label="Toggle password visibility"
                                     >
                                         {showPassword ? <EyeOff className='w-4 h-4' /> : <Eye className='w-4 h-4' />}
@@ -171,14 +178,14 @@ const Login = () => {
                                         onClick={() => setInput({ ...input, role: 'student' })}
                                         className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition cursor-pointer ${
                                             input.role === 'student'
-                                                ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 ring-1 ring-violet-500'
+                                                ? 'border-[#0068dc] bg-[#e5f3ff]/70 dark:bg-sky-950/50 text-[#0063d2] dark:text-sky-300 ring-1 ring-[#0068dc]'
                                                 : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                                         }`}
                                     >
                                         <GraduationCap className='w-5 h-5 shrink-0' />
                                         <div>
                                             <p className='text-sm font-bold'>Candidate</p>
-                                            <p className='text-[11px] opacity-75'>Find &amp; apply</p>
+                                            <p className='text-[11px] opacity-80'>Find &amp; apply</p>
                                         </div>
                                     </button>
                                     <button
@@ -186,26 +193,26 @@ const Login = () => {
                                         onClick={() => setInput({ ...input, role: 'recruiter' })}
                                         className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition cursor-pointer ${
                                             input.role === 'recruiter'
-                                                ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/50 text-fuchsia-700 dark:text-fuchsia-300 ring-1 ring-fuchsia-500'
+                                                ? 'border-[#0068dc] bg-[#e5f3ff]/70 dark:bg-sky-950/50 text-[#0063d2] dark:text-sky-300 ring-1 ring-[#0068dc]'
                                                 : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'
                                         }`}
                                     >
                                         <Building2 className='w-5 h-5 shrink-0' />
                                         <div>
                                             <p className='text-sm font-bold'>Recruiter</p>
-                                            <p className='text-[11px] opacity-75'>Hire talent</p>
+                                            <p className='text-[11px] opacity-80'>Hire talent</p>
                                         </div>
                                     </button>
                                 </div>
                             </div>
 
-                            <Button type="submit" disabled={loading} className="w-full gradient-btn rounded-xl py-5 font-bold">
-                                {loading ? <><Loader2 className='mr-2 h-4 w-4 animate-spin' /> Signing In...</> : "Login"}
+                            <Button type="submit" disabled={loading} className="w-full brand-cta rounded-lg py-5 font-bold">
+                                {loading ? <><Loader2 className='mr-2 h-4 w-4 animate-spin' /> Signing In...</> : "Sign In"}
                             </Button>
                         </form>
 
-                        {/* Quick Demo Accounts */}
-                        <div className='pt-4 space-y-3'>
+                        {/* Neat Quick Demo Accounts */}
+                        <div className='pt-3 space-y-3'>
                             <div className='relative flex items-center'>
                                 <div className='flex-grow border-t border-slate-200 dark:border-slate-800' />
                                 <span className='px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500'>
@@ -223,10 +230,10 @@ const Login = () => {
                                             type="button"
                                             disabled={loading}
                                             onClick={() => demoLoginHandler(account)}
-                                            className={`group w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${account.cardStyle}`}
+                                            className={`group w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${account.cardStyle}`}
                                         >
                                             <div className='flex items-center gap-3 min-w-0'>
-                                                <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${account.accent} text-white flex items-center justify-center shrink-0 shadow-sm`}>
+                                                <div className={`w-9 h-9 rounded-lg ${account.iconBg} text-white flex items-center justify-center shrink-0`}>
                                                     <Icon className='w-4 h-4' />
                                                 </div>
                                                 <div className='min-w-0'>
@@ -250,12 +257,12 @@ const Login = () => {
 
                         <p className='text-sm text-center text-slate-600 dark:text-slate-400'>
                             Don&apos;t have an account?{" "}
-                            <Link to="/signup" className='text-violet-600 dark:text-violet-400 font-bold hover:underline'>
+                            <Link to="/signup" className='text-[#0068dc] dark:text-sky-400 font-bold hover:underline'>
                                 Create account
                             </Link>
                         </p>
                     </div>
-                </div>
+                </motion.div>
             </main>
             <Footer />
         </div>

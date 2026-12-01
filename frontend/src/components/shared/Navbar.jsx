@@ -1,14 +1,32 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Button } from '../ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar'
-import { LogOut, User2, Menu, X, Moon, Sun, Briefcase, PlusCircle, Building2, Bookmark, Sparkles } from 'lucide-react'
+import {
+    LogOut,
+    User2,
+    Menu,
+    X,
+    Moon,
+    Sun,
+    Briefcase,
+    PlusCircle,
+    Building2,
+    Bookmark,
+    ChevronDown,
+    Search,
+    Laptop,
+    GraduationCap,
+    ArrowUpRight
+} from 'lucide-react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import axios from 'axios'
 import { USER_API_END_POINT } from '@/utils/constant'
 import { setUser } from '@/redux/authSlice'
+import { setSearchedQuery } from '@/redux/jobSlice'
 import { toast } from 'sonner'
+import { AnimatePresence, motion } from 'framer-motion'
 
 const Navbar = () => {
     const { user } = useSelector(store => store.auth);
@@ -17,13 +35,18 @@ const Navbar = () => {
     const location = useLocation();
 
     const [isOpen, setIsOpen] = useState(false);
+    const [exploreOpen, setExploreOpen] = useState(false);
     const [darkMode, setDarkMode] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
         if (localStorage.getItem("theme") === "dark") {
             document.documentElement.classList.add("dark");
             setDarkMode(true);
         }
+        const onScroll = () => setScrolled(window.scrollY > 12);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
     const toggleDarkMode = () => {
@@ -52,136 +75,219 @@ const Navbar = () => {
         }
     };
 
+    const quickExplore = (query, path = "/browse") => {
+        dispatch(setSearchedQuery(query));
+        setExploreOpen(false);
+        setIsOpen(false);
+        navigate(path);
+    };
+
     const isActive = (path) => location.pathname === path;
     const savedCount = user?.savedJobs?.length || 0;
 
-    const linkClass = (path) =>
-        `px-3 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 ${
+    const navItemClass = (path) =>
+        `relative px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors duration-200 ${
             isActive(path)
-                ? 'bg-gradient-to-r from-violet-600/15 to-fuchsia-600/15 text-violet-700 dark:text-violet-300 ring-1 ring-violet-500/30'
-                : 'text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+                ? 'text-[#0068dc] dark:text-sky-400 bg-[#e5f3ff]/80 dark:bg-sky-950/50'
+                : 'text-slate-700 dark:text-slate-200 hover:text-[#0068dc] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
         }`;
 
-    const NavLinks = ({ onNavigate }) => (
-        <>
-            {user && user.role === 'recruiter' ? (
-                <>
-                    <Link to="/admin/companies" onClick={onNavigate} className={linkClass('/admin/companies')}>
-                        Companies
-                    </Link>
-                    <Link to="/admin/jobs" onClick={onNavigate} className={linkClass('/admin/jobs')}>
-                        Manage Jobs
-                    </Link>
-                    <Link to="/admin/jobs/create" onClick={onNavigate} className={linkClass('/admin/jobs/create')}>
-                        Post Job
-                    </Link>
-                </>
-            ) : (
-                <>
-                    <Link to="/" onClick={onNavigate} className={linkClass('/')}>
-                        Home
-                    </Link>
-                    <Link to="/jobs" onClick={onNavigate} className={linkClass('/jobs')}>
-                        Jobs
-                    </Link>
-                    <Link to="/browse" onClick={onNavigate} className={linkClass('/browse')}>
-                        Browse
-                    </Link>
-                </>
-            )}
-        </>
-    );
-
     return (
-        <header className='sticky top-0 z-50 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/80 shadow-sm'>
-            <div className='h-1 w-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500' />
-            <div className='flex items-center justify-between mx-auto max-w-7xl h-16 px-4 sm:px-6 lg:px-8'>
+        <header
+            className={`sticky top-0 z-50 transition-all duration-300 border-b ${
+                scrolled
+                    ? 'bg-white/95 dark:bg-[#080c14]/95 backdrop-blur-xl border-slate-200/90 dark:border-slate-800/90 shadow-sm'
+                    : 'bg-white/90 dark:bg-[#080c14]/90 backdrop-blur-lg border-slate-200/70 dark:border-slate-800/70'
+            }`}
+        >
+            <div className='flex items-center justify-between mx-auto max-w-7xl h-16 sm:h-[72px] px-4 sm:px-6 lg:px-8'>
 
                 {/* Brand Logo */}
-                <Link to={user?.role === 'recruiter' ? '/admin/companies' : '/'} className='flex items-center gap-2.5 group'>
-                    <div className='w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-violet-500/25 group-hover:scale-105 transition-transform'>
-                        <Briefcase className='w-5 h-5' />
+                <Link
+                    to={user?.role === 'recruiter' ? '/admin/companies' : '/'}
+                    className='flex items-center gap-2.5 group'
+                >
+                    <div className='w-9 h-9 rounded-xl bg-[#080c14] dark:bg-[#0068dc] flex items-center justify-center text-white shadow-md shadow-[#0068dc]/20 group-hover:bg-[#0068dc] transition-colors'>
+                        <Briefcase className='w-4.5 h-4.5' />
                     </div>
                     <div className='leading-none'>
-                        <h1 className='text-xl font-extrabold text-slate-900 dark:text-white tracking-tight'>
-                            Job<span className='gradient-text'>Portal</span>
-                        </h1>
-                        <span className='text-[10px] font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500 hidden sm:block'>
-                            Career Hub
+                        <span className='text-xl font-extrabold text-slate-900 dark:text-white tracking-tight font-display'>
+                            Job<span className='text-[#0068dc] dark:text-[#0077fc]'>Portal</span>
+                        </span>
+                        <span className='block text-[10px] font-bold tracking-[0.16em] uppercase text-slate-400 dark:text-slate-500 mt-0.5'>
+                            Talent Network
                         </span>
                     </div>
                 </Link>
 
-                {/* Desktop Menu */}
-                <div className='hidden md:flex items-center gap-2'>
-                    <nav className='flex items-center gap-1 mr-2'>
-                        <NavLinks />
-                    </nav>
+                {/* Desktop Navigation */}
+                <nav aria-label="Main navigation" className='hidden md:flex items-center gap-1'>
+                    {user && user.role === 'recruiter' ? (
+                        <>
+                            <Link to="/admin/companies" className={navItemClass('/admin/companies')}>
+                                Companies
+                            </Link>
+                            <Link to="/admin/jobs" className={navItemClass('/admin/jobs')}>
+                                Manage Jobs
+                            </Link>
+                            <Link to="/admin/jobs/create" className={navItemClass('/admin/jobs/create')}>
+                                Post Job
+                            </Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link to="/" className={navItemClass('/')}>
+                                Home
+                            </Link>
+                            <Link to="/jobs" className={navItemClass('/jobs')}>
+                                Find Jobs
+                            </Link>
 
-                    {/* Dark Mode Toggle */}
+                            {/* Interactive Dropdown inspired by Comrade */}
+                            <Popover open={exploreOpen} onOpenChange={setExploreOpen}>
+                                <PopoverTrigger asChild>
+                                    <button
+                                        type="button"
+                                        className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+                                            isActive('/browse')
+                                                ? 'text-[#0068dc] dark:text-sky-400 bg-[#e5f3ff]/80 dark:bg-sky-950/50'
+                                                : 'text-slate-700 dark:text-slate-200 hover:text-[#0068dc] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60'
+                                        }`}
+                                    >
+                                        <span>Explore</span>
+                                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${exploreOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+                                </PopoverTrigger>
+                                <PopoverContent align="start" className="w-80 p-3 rounded-2xl bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800 shadow-2xl">
+                                    <div className='space-y-1'>
+                                        <button
+                                            type="button"
+                                            onClick={() => quickExplore("", "/browse")}
+                                            className='w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition text-left cursor-pointer group'
+                                        >
+                                            <div className='w-9 h-9 rounded-lg bg-[#e5f3ff] dark:bg-sky-950 text-[#0068dc] dark:text-sky-400 flex items-center justify-center shrink-0'>
+                                                <Search className='w-4 h-4' />
+                                            </div>
+                                            <div className='flex-1 min-w-0'>
+                                                <p className='text-sm font-bold text-slate-900 dark:text-white flex items-center justify-between'>
+                                                    Browse Directory
+                                                    <ArrowUpRight className='w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition' />
+                                                </p>
+                                                <p className='text-xs text-slate-500 dark:text-slate-400'>Search across all open roles and skills</p>
+                                            </div>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => quickExplore("Remote", "/browse")}
+                                            className='w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition text-left cursor-pointer group'
+                                        >
+                                            <div className='w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0'>
+                                                <Laptop className='w-4 h-4' />
+                                            </div>
+                                            <div className='flex-1 min-w-0'>
+                                                <p className='text-sm font-bold text-slate-900 dark:text-white flex items-center justify-between'>
+                                                    Remote Opportunities
+                                                    <ArrowUpRight className='w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition' />
+                                                </p>
+                                                <p className='text-xs text-slate-500 dark:text-slate-400'>Work-from-anywhere engineering &amp; design</p>
+                                            </div>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => quickExplore("Internship", "/browse")}
+                                            className='w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/70 transition text-left cursor-pointer group'
+                                        >
+                                            <div className='w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0'>
+                                                <GraduationCap className='w-4 h-4' />
+                                            </div>
+                                            <div className='flex-1 min-w-0'>
+                                                <p className='text-sm font-bold text-slate-900 dark:text-white flex items-center justify-between'>
+                                                    Internships &amp; Early Career
+                                                    <ArrowUpRight className='w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition' />
+                                                </p>
+                                                <p className='text-xs text-slate-500 dark:text-slate-400'>Launch your tech career with top teams</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+
+                            <Link to="/browse" className={navItemClass('/browse')}>
+                                Browse
+                            </Link>
+                        </>
+                    )}
+                </nav>
+
+                {/* Right Controls */}
+                <div className='hidden md:flex items-center gap-2.5'>
                     <button
+                        type="button"
                         onClick={toggleDarkMode}
-                        className='p-2 rounded-full bg-slate-100 dark:bg-slate-800/90 hover:bg-violet-100 dark:hover:bg-slate-700 transition text-slate-600 dark:text-slate-300'
+                        className='p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-slate-700 dark:text-slate-200 cursor-pointer'
                         title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                        aria-label="Toggle theme"
+                        aria-label="Toggle color theme"
                     >
-                        {darkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-violet-600" />}
+                        {darkMode ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} className="text-[#0068dc]" />}
                     </button>
 
                     {!user ? (
-                        <div className='flex gap-2.5 items-center ml-2'>
+                        <div className='flex gap-2 items-center'>
                             <Link to="/login">
-                                <Button variant="outline" className="rounded-full border-slate-300 dark:border-slate-700 hover:border-violet-400 dark:text-slate-200">
-                                    Login
+                                <Button variant="outline" className="rounded-lg font-semibold brand-cta-outline px-4">
+                                    Sign In
                                 </Button>
                             </Link>
                             <Link to="/signup">
-                                <Button className="rounded-full gradient-btn px-5">
-                                    <Sparkles className='w-4 h-4 mr-1.5' />
-                                    Signup
+                                <Button className="rounded-lg brand-cta font-semibold px-5">
+                                    Get Started
                                 </Button>
                             </Link>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-3 ml-2">
+                        <div className="flex items-center gap-2.5">
                             {user?.role === 'student' && (
                                 <Link
                                     to="/profile"
-                                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 transition"
-                                    title="View saved and applied jobs"
+                                    className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#e5f3ff] dark:bg-sky-950/60 text-[#0063d2] dark:text-sky-300 border border-sky-200 dark:border-sky-800/70 hover:bg-sky-100 transition"
                                 >
-                                    <Bookmark className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                                    <Bookmark className="w-3.5 h-3.5 fill-[#0068dc] text-[#0068dc] dark:fill-sky-400 dark:text-sky-400" />
                                     <span>Saved ({savedCount})</span>
                                 </Link>
                             )}
 
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <button className='flex items-center gap-2 cursor-pointer p-1 pr-3 rounded-full bg-slate-100/80 dark:bg-slate-800/80 hover:bg-violet-50 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700 transition'>
-                                        <Avatar className="w-8 h-8 ring-2 ring-violet-500/40">
+                                    <button
+                                        type="button"
+                                        className='flex items-center gap-2 cursor-pointer p-1 pr-3 rounded-full bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition'
+                                    >
+                                        <Avatar className="w-8 h-8 ring-2 ring-[#0068dc]/30">
                                             <AvatarImage src={user?.profile?.profilePhoto} alt={user?.fullname} />
-                                            <AvatarFallback className="bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white font-bold text-xs">
+                                            <AvatarFallback className="bg-[#0068dc] text-white font-bold text-xs">
                                                 {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
                                             </AvatarFallback>
                                         </Avatar>
-                                        <span className='font-semibold text-sm text-slate-800 dark:text-slate-200 max-w-[110px] truncate'>
+                                        <span className='font-semibold text-sm text-slate-800 dark:text-slate-100 max-w-[110px] truncate'>
                                             {user?.fullname}
                                         </span>
                                     </button>
                                 </PopoverTrigger>
 
-                                <PopoverContent className="w-80 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl">
+                                <PopoverContent align="end" className="w-76 p-4 bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl">
                                     <div className='flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-3'>
-                                        <Avatar className="w-12 h-12 ring-2 ring-violet-500/40">
+                                        <Avatar className="w-11 h-11 ring-2 ring-[#0068dc]/30">
                                             <AvatarImage src={user?.profile?.profilePhoto} />
-                                            <AvatarFallback className="bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white font-bold text-lg">
+                                            <AvatarFallback className="bg-[#0068dc] text-white font-bold">
                                                 {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="overflow-hidden">
                                             <h4 className='font-bold text-slate-900 dark:text-white truncate'>{user?.fullname}</h4>
                                             <p className='text-xs text-slate-500 dark:text-slate-400 truncate'>{user?.email}</p>
-                                            <span className="inline-block mt-1 px-2.5 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded-full bg-gradient-to-r from-violet-100 to-fuchsia-100 dark:from-violet-950 dark:to-fuchsia-950 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                                            <span className="inline-block mt-1 px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold rounded bg-[#e5f3ff] dark:bg-sky-950 text-[#0063d2] dark:text-sky-300">
                                                 {user?.role}
                                             </span>
                                         </div>
@@ -189,26 +295,27 @@ const Navbar = () => {
 
                                     <div className='mt-3 space-y-1 text-sm font-medium'>
                                         {user?.role === 'student' ? (
-                                            <Link to="/profile" className='flex items-center justify-between py-2 px-3 hover:bg-violet-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
+                                            <Link to="/profile" className='flex items-center justify-between py-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
                                                 <span className='flex items-center gap-2'>
-                                                    <User2 size={17} className="text-violet-600 dark:text-violet-400" /> View Profile & Applied
+                                                    <User2 size={17} className="text-[#0068dc]" /> Profile &amp; Applications
                                                 </span>
-                                                <span className='text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold'>
+                                                <span className='text-xs px-2 py-0.5 rounded bg-[#e5f3ff] dark:bg-sky-950 text-[#0063d2] dark:text-sky-300 font-bold'>
                                                     {savedCount} saved
                                                 </span>
                                             </Link>
                                         ) : (
                                             <>
-                                                <Link to="/admin/companies/create" className='flex items-center gap-2 py-2 px-3 hover:bg-violet-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
-                                                    <Building2 size={17} className="text-violet-600 dark:text-violet-400" /> Register Company
+                                                <Link to="/admin/companies/create" className='flex items-center gap-2 py-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
+                                                    <Building2 size={17} className="text-[#0068dc]" /> Register Company
                                                 </Link>
-                                                <Link to="/admin/jobs/create" className='flex items-center gap-2 py-2 px-3 hover:bg-violet-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
-                                                    <PlusCircle size={17} className="text-fuchsia-600 dark:text-fuchsia-400" /> Post New Job
+                                                <Link to="/admin/jobs/create" className='flex items-center gap-2 py-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-slate-700 dark:text-slate-200 transition'>
+                                                    <PlusCircle size={17} className="text-emerald-600" /> Post New Job
                                                 </Link>
                                             </>
                                         )}
 
                                         <button
+                                            type="button"
                                             onClick={logoutHandler}
                                             className='w-full flex items-center gap-2 py-2 px-3 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition font-semibold text-left cursor-pointer'
                                         >
@@ -221,71 +328,98 @@ const Navbar = () => {
                     )}
                 </div>
 
-                {/* Mobile Menu Button */}
+                {/* Mobile Menu Controls */}
                 <div className='md:hidden flex items-center gap-2'>
                     <button
+                        type="button"
                         onClick={toggleDarkMode}
-                        className='p-2 rounded-full bg-slate-100 dark:bg-slate-800 transition'
+                        className='p-2 rounded-lg bg-slate-100 dark:bg-slate-800 transition'
                         aria-label="Toggle theme"
                     >
-                        {darkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-violet-600" />}
+                        {darkMode ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} className="text-[#0068dc]" />}
                     </button>
 
-                    <button onClick={() => setIsOpen(!isOpen)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" aria-label="Toggle menu">
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                        aria-label="Toggle navigation menu"
+                        aria-expanded={isOpen}
+                    >
                         {isOpen ? <X size={22} /> : <Menu size={22} />}
                     </button>
                 </div>
             </div>
 
-            {/* Mobile Menu */}
-            {isOpen && (
-                <div className='md:hidden px-4 pb-5 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 space-y-4 border-t border-slate-200 dark:border-slate-800 pt-3'>
-                    <div className='flex flex-col gap-1.5'>
-                        <NavLinks onNavigate={() => setIsOpen(false)} />
-                    </div>
-
-                    {!user ? (
-                        <div className='flex flex-col gap-2 pt-3 border-t border-slate-200 dark:border-slate-800'>
-                            <Link to="/login" onClick={() => setIsOpen(false)}>
-                                <Button variant="outline" className="w-full rounded-xl">Login</Button>
-                            </Link>
-                            <Link to="/signup" onClick={() => setIsOpen(false)}>
-                                <Button className="gradient-btn w-full rounded-xl">Signup</Button>
-                            </Link>
-                        </div>
-                    ) : (
-                        <div className='flex flex-col gap-2 pt-3 border-t border-slate-200 dark:border-slate-800'>
-                            <div className='flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800'>
-                                <Avatar className="w-10 h-10 ring-2 ring-violet-500/40">
-                                    <AvatarImage src={user?.profile?.profilePhoto} />
-                                    <AvatarFallback className="bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white font-bold">
-                                        {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <div className="overflow-hidden">
-                                    <h4 className='font-semibold text-sm truncate'>{user?.fullname}</h4>
-                                    <span className="text-xs text-violet-600 dark:text-violet-400 font-semibold capitalize">{user?.role}</span>
-                                </div>
-                            </div>
-
-                            {user?.role === 'student' && (
-                                <Link to="/profile" onClick={() => setIsOpen(false)}>
-                                    <Button variant="outline" className="w-full justify-start gap-2 rounded-xl">
-                                        <User2 size={17} /> View Profile & Saved ({savedCount})
-                                    </Button>
-                                </Link>
+            {/* Animated Mobile Drawer */}
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className='md:hidden overflow-hidden px-4 pb-5 bg-white dark:bg-[#080c14] text-slate-800 dark:text-slate-200 border-t border-slate-200 dark:border-slate-800'
+                    >
+                        <div className='flex flex-col gap-1 pt-3'>
+                            {user && user.role === 'recruiter' ? (
+                                <>
+                                    <Link to="/admin/companies" onClick={() => setIsOpen(false)} className={navItemClass('/admin/companies')}>Companies</Link>
+                                    <Link to="/admin/jobs" onClick={() => setIsOpen(false)} className={navItemClass('/admin/jobs')}>Manage Jobs</Link>
+                                    <Link to="/admin/jobs/create" onClick={() => setIsOpen(false)} className={navItemClass('/admin/jobs/create')}>Post Job</Link>
+                                </>
+                            ) : (
+                                <>
+                                    <Link to="/" onClick={() => setIsOpen(false)} className={navItemClass('/')}>Home</Link>
+                                    <Link to="/jobs" onClick={() => setIsOpen(false)} className={navItemClass('/jobs')}>Find Jobs</Link>
+                                    <Link to="/browse" onClick={() => setIsOpen(false)} className={navItemClass('/browse')}>Browse Directory</Link>
+                                </>
                             )}
-
-                            <Button
-                                onClick={() => { setIsOpen(false); logoutHandler(); }}
-                                className="w-full bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center justify-center gap-2"
-                            >
-                                <LogOut size={17} /> Logout
-                            </Button>
                         </div>
-                    )}
-                </div>
-            )}
+
+                        {!user ? (
+                            <div className='flex flex-col gap-2 pt-4 mt-3 border-t border-slate-200 dark:border-slate-800'>
+                                <Link to="/login" onClick={() => setIsOpen(false)}>
+                                    <Button variant="outline" className="w-full rounded-lg brand-cta-outline">Sign In</Button>
+                                </Link>
+                                <Link to="/signup" onClick={() => setIsOpen(false)}>
+                                    <Button className="brand-cta w-full rounded-lg">Get Started</Button>
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className='flex flex-col gap-2 pt-4 mt-3 border-t border-slate-200 dark:border-slate-800'>
+                                <div className='flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800'>
+                                    <Avatar className="w-10 h-10">
+                                        <AvatarImage src={user?.profile?.profilePhoto} />
+                                        <AvatarFallback className="bg-[#0068dc] text-white font-bold">
+                                            {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div className="overflow-hidden">
+                                        <h4 className='font-bold text-sm truncate'>{user?.fullname}</h4>
+                                        <span className="text-xs text-[#0068dc] dark:text-sky-400 font-semibold capitalize">{user?.role}</span>
+                                    </div>
+                                </div>
+
+                                {user?.role === 'student' && (
+                                    <Link to="/profile" onClick={() => setIsOpen(false)}>
+                                        <Button variant="outline" className="w-full justify-start gap-2 rounded-lg">
+                                            <User2 size={17} /> Profile &amp; Saved ({savedCount})
+                                        </Button>
+                                    </Link>
+                                )}
+
+                                <Button
+                                    onClick={() => { setIsOpen(false); logoutHandler(); }}
+                                    className="w-full bg-rose-600 hover:bg-rose-700 text-white rounded-lg flex items-center justify-center gap-2"
+                                >
+                                    <LogOut size={17} /> Logout
+                                </Button>
+                            </div>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </header>
     )
 }

@@ -1,16 +1,14 @@
-import React from 'react'
 import { Button } from './ui/button'
 import { Bookmark, MapPin, Users, Briefcase, CheckCircle2, ArrowRight } from 'lucide-react'
-import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar'
 import { Badge } from './ui/badge'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import useToggleSaveJob from '@/hooks/useToggleSaveJob'
+import CompanyAvatar from './shared/CompanyAvatar'
 import {
     daysAgoLabel,
     formatExperience,
     formatSalary,
-    getCompanyGradient,
     getJobTypeBadgeStyle,
     getWorkModeBadgeStyle
 } from '@/utils/jobHelpers'
@@ -29,15 +27,15 @@ const Job = ({ job }) => {
         (job?.applications || []).some((app) => (typeof app === 'string' ? app : app?.applicant) === user?._id);
 
     return (
-        <div className='group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-violet-500/10 hover:border-violet-300 dark:hover:border-violet-700 transition-all duration-200 flex flex-col justify-between'>
+        <article className='group p-5 rounded-2xl editorial-card hover:border-[#0068dc] dark:hover:border-[#0077fc] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full'>
             <div>
                 <div className='flex items-center justify-between gap-2'>
-                    <span className='text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'>
+                    <span className='text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'>
                         {daysAgoLabel(job?.createdAt)}
                     </span>
                     <div className='flex items-center gap-2'>
                         {hasApplied && (
-                            <span className='inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'>
+                            <span className='inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'>
                                 <CheckCircle2 className='w-3 h-3' /> Applied
                             </span>
                         )}
@@ -47,10 +45,11 @@ const Job = ({ job }) => {
                             size="icon"
                             disabled={savingId === job?._id}
                             onClick={(e) => toggleSaveJob(job?._id, e)}
-                            className={`rounded-full w-9 h-9 transition ${
+                            aria-label={saved ? "Remove from saved jobs" : "Save job"}
+                            className={`rounded-lg w-9 h-9 transition ${
                                 saved
                                     ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-500'
-                                    : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-violet-600'
+                                    : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#0068dc]'
                             }`}
                             title={saved ? "Remove from saved" : "Save for later"}
                         >
@@ -60,28 +59,24 @@ const Job = ({ job }) => {
                 </div>
 
                 <div className='flex items-center gap-3 my-4'>
-                    <Avatar className="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
-                        <AvatarImage src={job?.company?.logo} alt={companyName} className="object-cover" />
-                        <AvatarFallback className={`rounded-xl bg-gradient-to-br ${getCompanyGradient(companyName)} text-white font-bold text-base`}>
-                            {companyName.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                    </Avatar>
+                    <CompanyAvatar logo={job?.company?.logo} name={companyName} className="w-12 h-12 rounded-xl" />
                     <div className='min-w-0'>
-                        <h2 className='font-bold text-base text-slate-900 dark:text-white capitalize truncate'>{companyName}</h2>
+                        <h2 className='font-bold text-sm text-slate-900 dark:text-white capitalize truncate'>{companyName}</h2>
                         <p className='text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5'>
-                            <MapPin className='w-3.5 h-3.5 text-orange-500 shrink-0' />
+                            <MapPin className='w-3.5 h-3.5 text-[#fa4362] shrink-0' />
                             <span className='truncate'>{job?.location || "India"}</span>
                         </p>
                     </div>
                 </div>
 
                 <div>
-                    <h1
+                    <button
+                        type="button"
                         onClick={() => navigate(`/description/${job?._id}`)}
-                        className='font-extrabold text-lg text-slate-900 dark:text-white capitalize group-hover:text-violet-600 dark:group-hover:text-violet-400 transition cursor-pointer line-clamp-1'
+                        className='font-extrabold text-lg text-slate-900 dark:text-white capitalize group-hover:text-[#0068dc] dark:group-hover:text-sky-400 transition cursor-pointer text-left line-clamp-1 w-full'
                     >
                         {job?.title}
-                    </h1>
+                    </button>
                     <p className='text-sm text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2 leading-relaxed'>
                         {job?.description}
                     </p>
@@ -98,8 +93,8 @@ const Job = ({ job }) => {
                 )}
 
                 <div className='flex flex-wrap items-center gap-1.5 mt-4'>
-                    <Badge className='bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60 border font-semibold text-xs' variant="outline">
-                        <Users className='w-3 h-3 mr-1' /> {job?.position} Positions
+                    <Badge className='bg-[#e5f3ff] text-[#0063d2] border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800 border font-semibold text-xs' variant="outline">
+                        <Users className='w-3 h-3 mr-1' /> {job?.position} Open
                     </Badge>
                     <Badge className={`border font-semibold text-xs ${getJobTypeBadgeStyle(job?.jobType)}`} variant="outline">
                         {job?.jobType}
@@ -109,7 +104,7 @@ const Job = ({ job }) => {
                             {job.workMode}
                         </Badge>
                     )}
-                    <Badge className='bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60 border font-bold text-xs' variant="outline">
+                    <Badge className='bg-slate-900 dark:bg-[#0068dc] text-white border-transparent font-bold text-xs'>
                         {formatSalary(job?.salary)}
                     </Badge>
                 </div>
@@ -117,7 +112,7 @@ const Job = ({ job }) => {
 
             <div className='flex items-center justify-between gap-2.5 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800'>
                 <span className='text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium'>
-                    <Briefcase className='w-3.5 h-3.5 text-fuchsia-500' />
+                    <Briefcase className='w-3.5 h-3.5 text-[#0068dc]' />
                     Exp: {formatExperience(job?.experienceLevel)}
                 </span>
                 <div className='flex items-center gap-2'>
@@ -126,10 +121,10 @@ const Job = ({ job }) => {
                         onClick={(e) => toggleSaveJob(job?._id, e)}
                         variant="outline"
                         size="sm"
-                        className={`rounded-xl text-xs font-semibold ${
+                        className={`rounded-lg text-xs font-semibold ${
                             saved
-                                ? 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
-                                : 'border-slate-200 dark:border-slate-700'
+                                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
+                                : 'brand-cta-outline'
                         }`}
                     >
                         {saved ? 'Saved' : 'Save'}
@@ -138,13 +133,13 @@ const Job = ({ job }) => {
                         type="button"
                         onClick={() => navigate(`/description/${job?._id}`)}
                         size="sm"
-                        className="rounded-xl gradient-btn text-xs font-bold"
+                        className="rounded-lg brand-cta text-xs font-bold"
                     >
                         Details <ArrowRight className='w-3.5 h-3.5 ml-1' />
                     </Button>
                 </div>
             </div>
-        </div>
+        </article>
     )
 }
 
